@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Password Generator — Revnik9z</title>
+<style>body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0d1117;color:#e6edf3;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px}main{max-width:520px;width:100%}h1{text-align:center}.sub{color:#9da7b3;text-align:center}#out{width:100%;box-sizing:border-box;background:#161b22;border:1px solid #30363d;color:#e6edf3;border-radius:8px;padding:14px;font-size:18px;font-family:monospace;margin:16px 0}label{display:block;margin:12px 0;font-size:16px}input[type=checkbox]{width:18px;height:18px}input[type=range]{width:100%}button{background:#238636;color:#fff;border:0;border-radius:8px;padding:12px 24px;font-size:16px;margin:6px 6px 6px 0;cursor:pointer}button.secondary{background:#21262d;color:#e6edf3}#msg{color:#3fb950;min-height:20px}a{color:#58a6ff;text-decoration:none}footer{margin-top:32px;color:#9da7b3;font-size:14px}</style>
+</head><body><main>
+<h1>🔑 Password Generator</h1><p class="sub">Crie senhas fortes em um clique.</p>
+<input id="out" readonly value="Clique em Gerar" aria-label="Senha gerada">
+<div><label>Tamanho: <strong id="lenLabel">16</strong></label><input type="range" id="len" min="8" max="32" value="16" oninput="document.getElementById('lenLabel').textContent=this.value"></div>
+<label><input type="checkbox" id="upper" checked> Letras maiúsculas (A–Z)</label>
+<label><input type="checkbox" id="lower" checked> Letras minúsculas (a–z)</label>
+<label><input type="checkbox" id="nums" checked> Números (0–9)</label>
+<label><input type="checkbox" id="syms" checked> Símbolos (!@#$%^&amp;*)</label>
+<div><button onclick="generate()">Gerar senha</button><button class="secondary" onclick="copyPwd()">Copiar</button></div>
+<p id="msg"></p>
+<p id="strength"></p>
+</main><footer><a href="https://github.com/Revnik9z">Revnik9z</a></footer>
+<script>
+function generate(){
+ const len=+document.getElementById('len').value;
+ let chars='';
+ if(document.getElementById('upper').checked)chars+='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+ if(document.getElementById('lower').checked)chars+='abcdefghijklmnopqrstuvwxyz';
+ if(document.getElementById('nums').checked)chars+='0123456789';
+ if(document.getElementById('syms').checked)chars+='!@#$%^&*()-_=+[]{};:,.<>?';
+ if(!chars){document.getElementById('msg').textContent='Marque pelo menos uma opção.';return}
+ const arr=new Uint32Array(len);crypto.getRandomValues(arr);
+ let pwd='';for(let i=0;i<len;i++)pwd+=chars[arr[i]%chars.length];
+ document.getElementById('out').value=pwd;
+ document.getElementById('msg').textContent='';
+ const types=[upper,lower,nums,syms].filter(c=>c.checked).length;
+ document.getElementById('strength').textContent='Força: '+(len>=16&&types>=3?'Forte 💪':len>=12&&types>=2?'Média':'Fraca — aumente o tamanho e as opções');
+}
+async function copyPwd(){
+ const v=document.getElementById('out').value;
+ if(!v||v==='Clique em Gerar')return;
+ try{await navigator.clipboard.writeText(v);document.getElementById('msg').textContent='Senha copiada! ✅'}
+ catch(e){document.getElementById('out').select();document.execCommand('copy');document.getElementById('msg').textContent='Senha copiada! ✅'}
+}
+generate();
+</script></body></html>
